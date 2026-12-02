@@ -162,6 +162,44 @@ function drawCan(ctx, x, y, scale) {
   ctx.restore();
 }
 
+/** A harvest basket, centred at (cx, cy) — the top of the basket body. */
+function drawBasket(ctx, cx, cy, scale) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#b07a3f';
+  roundRect(ctx, -18, 0, 36, 20, 6);
+  ctx.fill();
+  ctx.fillStyle = CROPS[2].fruit;
+  ctx.beginPath();
+  ctx.arc(-8, -2, 7, 0, Math.PI * 2);
+  ctx.arc(8, -2, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** A shovel, centred at (cx, cy) — the tip of the blade. */
+function drawShovel(ctx, cx, cy, scale) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#7a5a34';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-12, 30);
+  ctx.lineTo(10, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#9aa0a6';
+  ctx.beginPath();
+  ctx.moveTo(10, 0);
+  ctx.lineTo(20, 12);
+  ctx.lineTo(14, 16);
+  ctx.lineTo(4, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
 
@@ -219,7 +257,9 @@ export function createRenderer(canvas) {
       ctx.fillText(done ? '✓' : String(d), x + cellW / 2, 57);
     }
     const bonus = CROPS[season.bonus];
-    text(`Season bonus: ${bonus.name} pays double`, 560, 76, 12, '#f2c94c', 'center', true);
+    const nextSeason = SEASONS[(state.season + 1) % SEASONS.length];
+    const nextBonus = CROPS[nextSeason.bonus];
+    text(`Bonus: ${bonus.name} ×2 · Next ${nextSeason.name}: ${nextBonus.name} ×2`, 560, 76, 12, '#f2c94c', 'center', true);
     // Day counter and End Day button.
     text(`Day ${state.day} of 40`, 1080, 36, 15, '#fdf6e3', 'center', true);
     text(state.over ? 'Year complete' : 'Press E or click to end the day', 1080, 56, 11, '#c9d6b8', 'center');
@@ -260,10 +300,12 @@ export function createRenderer(canvas) {
           ctx.textAlign = 'center';
           ctx.fillText('READY', cx, r.y + 18);
         } else {
+          // Days of watering left, so the different crop schedules read on the bed.
+          const left = CROPS[plot.crop].days - plot.growth;
           ctx.fillStyle = 'rgba(253,246,227,0.85)';
           ctx.font = '11px system-ui, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(STAGES[stage], cx, r.y + 18);
+          ctx.fillText(`${STAGES[stage]} · ${left}d`, cx, r.y + 18);
         }
       } else if (!plot.weed) {
         ctx.fillStyle = 'rgba(253,246,227,0.4)';
@@ -309,7 +351,7 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       ctx.arc(PANEL.x + 28, y - 1, 8, 0, Math.PI * 2);
       ctx.fill();
-      text(`${crop.name}${bonus ? ' ★×2' : ''}`, PANEL.x + 44, y + 4, 14, PALETTE.ink, 'left', bonus);
+      text(`${crop.name} · ${crop.days}d${bonus ? ' ★×2' : ''}`, PANEL.x + 44, y + 4, 14, PALETTE.ink, 'left', bonus);
       text(`×${state.seeds[i]}`, PANEL.x + PANEL.w - 66, y + 4, 14, PALETTE.ink, 'right', true);
       text(`${crop.price}c`, PANEL.x + PANEL.w - 22, y + 4, 13, PALETTE.muted, 'right');
       y += 40;
@@ -370,29 +412,9 @@ export function createRenderer(canvas) {
       } else if (t === TOOL_WATER) {
         drawCan(ctx, cx, y + 28, 1.0);
       } else if (t === TOOL_HARVEST) {
-        ctx.fillStyle = '#b07a3f';
-        roundRect(ctx, cx - 18, y + 18, 36, 20, 6);
-        ctx.fill();
-        ctx.fillStyle = CROPS[2].fruit;
-        ctx.beginPath();
-        ctx.arc(cx - 8, y + 16, 7, 0, Math.PI * 2);
-        ctx.arc(cx + 8, y + 16, 7, 0, Math.PI * 2);
-        ctx.fill();
+        drawBasket(ctx, cx, y + 18, 1.0);
       } else {
-        ctx.strokeStyle = '#7a5a34';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(cx - 12, y + 44);
-        ctx.lineTo(cx + 10, y + 14);
-        ctx.stroke();
-        ctx.fillStyle = '#9aa0a6';
-        ctx.beginPath();
-        ctx.moveTo(cx + 10, y + 14);
-        ctx.lineTo(cx + 20, y + 26);
-        ctx.lineTo(cx + 14, y + 30);
-        ctx.lineTo(cx + 4, y + 20);
-        ctx.closePath();
-        ctx.fill();
+        drawShovel(ctx, cx, y + 14, 1.0);
       }
       text(TOOL_NAMES[t], cx, y + 62, 12, PALETTE.ink, 'center', selected);
       text(`[${TOOL_KEYS[t]}]`, cx, y + 80, 11, PALETTE.muted, 'center');
@@ -413,10 +435,14 @@ export function createRenderer(canvas) {
   }
 
   function drawCursor(state, mouse, time) {
-    if (!mouse || state.tool !== TOOL_WATER) return;
+    if (!mouse) return;
     if (mouse.x < GRID.x || mouse.x > GRID.x + 6 * GRID.plotW + 5 * GRID.gapX) return;
     if (mouse.y < GRID.y || mouse.y > GRID.y + 3 * GRID.plotH + 2 * GRID.gapY) return;
-    drawCan(ctx, mouse.x, mouse.y - 8, 1.25);
+    // The held tool rides at the cursor, whatever it is — the can, the basket,
+    // or the shovel — so a still frame still shows the action in hand.
+    if (state.tool === TOOL_WATER) drawCan(ctx, mouse.x, mouse.y - 8, 1.25);
+    else if (state.tool === TOOL_HARVEST) drawBasket(ctx, mouse.x, mouse.y - 8, 1.1);
+    else if (state.tool === TOOL_SHOVEL) drawShovel(ctx, mouse.x, mouse.y - 8, 1.1);
   }
 
   function drawOverlay(title, lines, hint) {
