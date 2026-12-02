@@ -158,6 +158,14 @@ ada di remote (ghpat get `game/src/shots.js` mengandung `harvestOpen` dan
 
 ## Status
 
-Siap tester independen. Belum di-push, belum di-bundle, belum di-submit
-(submit dilakukan parent top-level). Target: sim-judge + push selesai paling
-lambat 16:30 WIB (R2 cutoff 17:00 WIB).
+SELESAI — siap bundle+submit top-level oleh parent.
+- Tester independen (verifikasi ulang): **LAYAK SUBMIT** (TEST_REPORT.md v2).
+- Sim-judge: **WORTH SUBMIT 1,00** (Gemini-lite; flash 429 ×3, DeepSeek
+  timeout ×2 + remote-disconnect ×1 — lihat SIM_JUDGE_REPORT.md untuk
+  kejujuran margin: NEW vs OLD +1,0; NEW vs REF +5,0 terinflasi k1 lintas
+  genre; panel v1 DeepSeek duel vs REF SPLIT +0,5).
+- Push: **SELESAI** — 11 file terverifikasi blob-SHA cocok; remote HEAD
+  `90371121f2b8e4dd1afd7aaf95b6be943b919378` (2026-12-02T05:57:19Z).
+- Kit check lokal: license_osi/entrypoint/competition_open/snapshot PASS;
+  satu-satunya fail adalah transcripts_present (transkrip di-bundle parent
+  top-level, seperti biasa).
