@@ -21,6 +21,7 @@ export const EVENT_SEASON = 32;
 export const EVENT_OVER = 64;
 export const EVENT_BUY = 128;
 export const EVENT_FAIL = 256;
+export const EVENT_ORDER = 512;
 
 const PLOTS = GRID.cols * GRID.rows;
 
@@ -57,7 +58,20 @@ export function createWorld(random) {
     wateredAt: -1,
     wateredX: 0,
     wateredY: 0,
+    // The day's market order: a crop, a quantity, and a coin bonus worth the
+    // order's sale value. Replaced daily by newOrder(); the placeholder only
+    // exists so the renderer never reads an order before the first reset.
+    order: { crop: 2, need: 6, have: 0, bonus: 144, done: false },
   };
+
+  /** One market order per day, drawn from the seeded RNG (exactly three draws, so the stream stays repeatable). The quantity is scaled to the crop's schedule — a focused gardener can fill it in one day (radish ripens in 3 days, pumpkin in 9), so chasing the order is a real choice against planting for the season bonus, not a number nobody can reach. Bonus = the order's sale value. */
+  const ORDER_NEED = [[4, 6], [3, 5], [2, 4], [2, 3]];
+  function newOrder() {
+    const crop = Math.floor(random() * CROPS.length);
+    const [lo, hi] = ORDER_NEED[crop];
+    const need = lo + Math.floor(random() * (hi - lo + 1));
+    state.order = { crop, need, have: 0, bonus: need * CROPS[crop].value, done: false };
+  }
 
   function reset() {
     for (const plot of plots) {
@@ -79,6 +93,7 @@ export function createWorld(random) {
     state.seasonNote = '';
     state.floats.length = 0;
     state.wateredAt = -1;
+    newOrder();
   }
 
   /** Growth stage of a plot: 0 seed, 1 sprout, 2 growing, 3 ripe. */
@@ -131,6 +146,21 @@ export function createWorld(random) {
         state.coins += value;
         state.earned += value;
         state.harvest[cropIndex] += 1;
+        // A harvest of the ordered crop counts toward the day's market order;
+        // filling it pays the bonus on top of the sale price, once.
+        const order = state.order;
+        if (order && !order.done && cropIndex === order.crop) {
+          order.have += 1;
+          if (order.have >= order.need) {
+            order.done = true;
+            state.coins += order.bonus;
+            state.earned += order.bonus;
+            addFloat(r.x + r.w / 2, r.y + 20, `+${value + order.bonus} order!`, '#f2c94c');
+            plot.crop = -1;
+            plot.growth = 0;
+            return EVENT_HARVEST | EVENT_ORDER;
+          }
+        }
         addFloat(r.x + r.w / 2, r.y + 20, `+${value}`, '#f2c94c');
         plot.crop = -1;
         plot.growth = 0;
@@ -175,6 +205,8 @@ export function createWorld(random) {
       state.over = true;
       return events | EVENT_OVER;
     }
+    // A new day brings a new market order; yesterday's unfilled order is gone.
+    newOrder();
     state.day += 1;
     state.dayInSeason += 1;
     if (state.dayInSeason > SEASON_DAYS) {
