@@ -76,6 +76,12 @@ export function stageShot(name, world) {
     fresh.growth = 0;
     fresh.moisture = 0;
     fresh.weed = false;
+    // One weed on the corner bed, so the cover shows the weed/shovel system too.
+    const weedy = state.plots[17];
+    weedy.crop = -1;
+    weedy.growth = 0;
+    weedy.moisture = 0;
+    weedy.weed = true;
     state.seeds = [4, 3, 2, 2];
     state.tool = TOOL_WATER;
     const dry = state.plots.find((plot) => plot.crop >= 0 && plot.moisture === 0);
