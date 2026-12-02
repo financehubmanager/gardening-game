@@ -9,8 +9,8 @@ export const STEP = 1 / 60;
 /** Garden grid: 6 columns by 3 rows of beds. */
 export const GRID = { cols: 6, rows: 3, x: 24, y: 96, plotW: 150, plotH: 140, gapX: 12, gapY: 12 };
 
-/** Right-hand panel: seed and harvest inventories plus the water tank. */
-export const PANEL = { x: 1000, y: 96, w: 256, h: 444 };
+/** Right-hand panel: seed and harvest inventories, the water tank, and the day's market order. */
+export const PANEL = { x: 1000, y: 96, w: 256, h: 452 };
 
 /** Bottom toolbar: the tools the player holds. */
 export const TOOLBAR = { x: 24, y: 556, w: 1232, h: 140 };
