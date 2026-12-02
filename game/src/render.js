@@ -200,6 +200,63 @@ function drawShovel(ctx, cx, cy, scale) {
   ctx.restore();
 }
 
+/** Margin-only dressing: a scarecrow in the bottom-left corner, wildflowers in the
+ *  grass strip under the toolbar and in the gap under the beds, and one butterfly.
+ *  Nothing touches the beds, the panel, or the toolbar. */
+function drawDecorations(ctx, time) {
+  // Scarecrow, standing in the 24px strip at the bottom left (x 3..21, clear of the toolbar).
+  ctx.strokeStyle = '#7a5a34';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(12, 696);
+  ctx.lineTo(12, 719);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(3, 705);
+  ctx.lineTo(21, 705);
+  ctx.stroke();
+  ctx.fillStyle = '#e8c97a';
+  ctx.beginPath();
+  ctx.arc(12, 699, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8a6242';
+  ctx.fillRect(5, 691, 14, 4);
+  ctx.fillRect(8, 686, 8, 6);
+  // Wildflowers: five petals around a gold centre, on a short stem.
+  function flower(x, baseY, s, petal, centre) {
+    ctx.strokeStyle = '#4a7a35';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.lineTo(x, baseY - 6 * s);
+    ctx.stroke();
+    ctx.fillStyle = petal;
+    for (let k = 0; k < 5; k += 1) {
+      const a = (k / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(a) * 3.2 * s, baseY - 8 * s + Math.sin(a) * 3.2 * s, 2.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = centre;
+    ctx.beginPath();
+    ctx.arc(x, baseY - 8 * s, 2 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const x of [200, 430, 660, 890, 1120]) flower(x, 717, 1, '#f2a6c8', '#f2c94c');
+  for (const x of [90, 330, 570, 810, 950]) flower(x, 554, 0.8, '#fdf6e3', '#e07840');
+  // One butterfly over the bottom grass strip, wings flapping with the clock.
+  const flap = 2 + Math.sin(time * 6) * 1.5;
+  ctx.fillStyle = '#f08a1d';
+  ellipse(ctx, 1180 - flap - 3, 708, 4, 3);
+  ellipse(ctx, 1180 + flap + 3, 708, 4, 3);
+  ctx.strokeStyle = '#2e3d24';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(1180, 704);
+  ctx.lineTo(1180, 712);
+  ctx.stroke();
+}
+
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
 
@@ -280,6 +337,17 @@ export function createRenderer(canvas) {
       ctx.fillStyle = plot.moisture > 0 ? PALETTE.soilWet : PALETTE.soilDry;
       roundRect(ctx, r.x, r.y, r.w, r.h, 9);
       ctx.fill();
+      if (plot.crop >= 0 && stageOfPlot(state, plot) === 3) {
+        // Ripe beds glow gold, so READY stands out even on the small contact sheet.
+        ctx.save();
+        ctx.shadowColor = 'rgba(242,201,76,0.9)';
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = '#f2c94c';
+        ctx.lineWidth = 3;
+        roundRect(ctx, r.x - 2, r.y - 2, r.w + 4, r.h + 4, 10);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.strokeStyle = 'rgba(0,0,0,0.18)';
       ctx.lineWidth = 2;
       for (let row = 1; row <= 2; row += 1) {
@@ -364,7 +432,7 @@ export function createRenderer(canvas) {
       text(crop.name, PANEL.x + 16, y, 13, PALETTE.ink);
       text(`×${state.harvest[i]}`, PANEL.x + PANEL.w - 66, y, 13, PALETTE.ink, 'right', true);
       text(`${crop.value * (SEASONS[state.season].bonus === i ? 2 : 1)}c`, PANEL.x + PANEL.w - 22, y, 13, PALETTE.muted, 'right');
-      y += 22;
+      y += 20;
     }
     y += 10;
     text(`Water tank  ${state.water}/${WATER.tank}`, PANEL.x + 16, y, 14, PALETTE.ink, 'left', true);
@@ -382,6 +450,33 @@ export function createRenderer(canvas) {
     text('Water carries between days:', PANEL.x + 16, y, 12, PALETTE.muted);
     y += 18;
     text('wet soil grows crops overnight.', PANEL.x + 16, y, 12, PALETTE.muted);
+    // The day's market order: what the market wants, what it pays, and how
+    // far along it is — a demand-side goal the player can see while planting.
+    const order = state.order;
+    if (order) {
+      const oy = y + 6;
+      ctx.fillStyle = order.done ? '#dff0c8' : '#fff3c4';
+      ctx.strokeStyle = PALETTE.panelEdge;
+      ctx.lineWidth = 1;
+      roundRect(ctx, PANEL.x + 10, oy, PANEL.w - 20, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+      const ocrop = CROPS[order.crop];
+      text(order.done
+        ? `MARKET ORDER ✓ DONE  +${order.bonus}c`
+        : `MARKET ORDER · ${ocrop.name} ×${order.need} → +${order.bonus}c`,
+      PANEL.x + 20, oy + 15, 12, PALETTE.ink, 'left', true);
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      roundRect(ctx, PANEL.x + 20, oy + 21, 150, 8, 4);
+      ctx.fill();
+      ctx.fillStyle = order.done ? '#7ec850' : PALETTE.gold;
+      const fillW = 150 * Math.min(1, order.have / order.need);
+      if (fillW > 0) {
+        roundRect(ctx, PANEL.x + 20, oy + 21, fillW, 8, 4);
+        ctx.fill();
+      }
+      text(`${order.have}/${order.need}`, PANEL.x + PANEL.w - 20, oy + 29, 12, PALETTE.ink, 'right', true);
+    }
   }
 
   function drawToolbar(state) {
@@ -472,6 +567,7 @@ export function createRenderer(canvas) {
       const y = 560 + ((i * 97) % 150);
       ctx.fillRect(x, y, 3, 10);
     }
+    drawDecorations(ctx, time);
     drawHud(state, time);
     drawGarden(state, time);
     drawPanel(state);
