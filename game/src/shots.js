@@ -84,6 +84,9 @@ export function stageShot(name, world) {
     weedy.weed = true;
     state.seeds = [4, 3, 2, 2];
     state.tool = TOOL_WATER;
+    // Market order, half done: the cover shows the demand-side goal in progress.
+    // Bonus 96c = the formula's value for Tomato ×4 (4 × 24c).
+    state.order = { crop: 2, need: 4, have: 2, bonus: 96, done: false };
     const dry = state.plots.find((plot) => plot.crop >= 0 && plot.moisture === 0);
     if (dry) {
       state.wateredAt = state.plots.indexOf(dry);
@@ -97,6 +100,8 @@ export function stageShot(name, world) {
     tendGarden(world, 19);
     state.seeds = [4, 3, 2, 2];
     state.tool = TOOL_HARVEST;
+    // Market order fulfilled: the strip reads DONE with the bonus paid.
+    state.order = { crop: 2, need: 4, have: 4, bonus: 96, done: true };
     return { screen: SCREEN_PLAY, mouse: { x: 700, y: 240 } };
   }
   if (name === 'end') {
