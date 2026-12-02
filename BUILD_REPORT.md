@@ -88,6 +88,45 @@ terbaca saat dikecilkan — bukan title screen sebagai cover (title ada di shot 
   (c) label READY kontras rendah di tanah gelap → emas; (d) float "+coins" menempel di
   still frame → dibersihkan di shots.js.
 
-## 6. Status
+## 7. Revisi v3 (R3, 2 Des 19:33–~20:00 WIB — atas v2 ter-submit 01a2355b, R2 #553/5.501, 56,3%)
 
-Siap tester. Belum di-push, belum di-bundle, belum di-submit (submit dilakukan top-level).
+Target: serang k2/k3/k4 yang dibuktikan sim-judge v2 belum menutup vs
+REF-SQUALL-LINE-#1 (NEW vs OLD +1,0; panel v1 DeepSeek SPLIT +0,5, referensi
+menang k2/k3/k4 satu urutan). Tetangga R2 ±5: #548 (563.922) s.d. #558
+(560.811) selisih hanya 3.111 poin — kenaikan kecil = ratusan peringkat.
+#558 kraken-li "Saltwind Allotments" (6 crops / 5 stages / 4 seasons /
+6 market orders) skornya DI BAWAH kita: jumlah sistem bukan penentu.
+
+Perubahan (detail + bukti di FIX_REPORT.md v3):
+1. **[K2] Market order harian** (`world.js`): 1 order/hari dari RNG seeded
+   (`{ crop, need, have, bonus, done }`, bonus = `need × value`); panen
+   tanaman order menambah progres, terpenuhi → bonus sekali + event
+   `EVENT_ORDER`. `need` diskalakan ke jadwal tanaman (Radish 4–6, Lettuce
+   3–5, Tomato 2–4, Pumpkin 2–3) agar bisa dipenuhi pemain fokus dalam satu
+   hari. Strip di panel kanan (`render.js`, `PANEL.h` 444→452): cover
+   `Tomato ×4 → +96c, 2/4`; harvest `DONE +96c, 4/4`. Aturan lain tak berubah.
+   Simulasi 40 hari × 8 seed (harness `/tmp/order-sim/sim.mjs`, impor
+   langsung `world.js`): mixed 18/320 order selesai (5,6%), fokus-order
+   30/320 (9,4%), mean earned 3.288 / 3.536 vs baseline v2 3.055 — pilihan
+   nyata, bukan pajangan.
+2. **[K4] Glow emas bed READY** (`render.js` `drawGarden`, shadowBlur +
+   stroke emas) — READY menonjol di contact sheet kecil.
+3. **[K4] Dekorasi margin** (`render.js` `drawDecorations`, baru): scarecrow
+   pojok kiri bawah, bunga liar di strip rumput bawah + celah kebun-toolbar,
+   satu kupu-kupu. Tidak menyentuh bed hero / panel / toolbar.
+4. **GitHub refs baru v3** (konsep saja, tanpa clone): Ianianwj/kaggriculture
+   (market orders, `maxMarketOrdersPerTurn`) + malsy862/gnome-tavern (quest
+   board harian deterministik, klaim sekali).
+
+Verifikasi v3: `node --check` 8/8; 4/4 shot 1280×720 (113.251 / 86.697 /
+114.281 / 83.955 byte, ≤256 KiB); re-shoot 2 shot md5 identik
+(`9f419559…` / `976c5faa…`); `main.ts` 3× dossier md5 identik
+`c9122bdd…`, 585.524 byte, sha256 keempat gambar ALL MATCH; cover 7 READY
+ber-glow + 4 tahap + 1 weed + strip order 2/4; harvest DONE 4/4 + 13 READY;
+end earned 3.241 (naik dari 3.055 — bonus order masuk), panen 135
+(56/36/28/15 ✓). Insiden tooling: shoot sempat macet — Chrome 158 mengikat
+devtools ke `[::1]:9225`, skrip memakai 127.0.0.1 (ECONNREFUSED); diperbaiki
+di `gardening-shoot.mjs` (di luar repo): CDP via `localhost`, URL game via
+`127.0.0.1:8123`. Tidak ada fallback dipakai; tidak ada execution-risk check.
+Siap tester + sim-judge (vs v2 DAN vs REF-SQUALL-LINE-#1) + push top-level.
+
