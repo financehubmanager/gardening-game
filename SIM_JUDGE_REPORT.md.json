@@ -1,0 +1,189 @@
+{
+ "slug": "best-gardening-game-20261201-2200",
+ "provider": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "verdict": "WORTH SUBMIT",
+ "win_rate": 1.0,
+ "n_calls": 4,
+ "total_tokens": 17864,
+ "duels": [
+  [
+   "OLD",
+   {
+    "x": "NEW",
+    "y": "OLD",
+    "calls": [
+     {
+      "order": [
+       "NEW",
+       "OLD"
+      ],
+      "winner": "NEW",
+      "margin": 1,
+      "deciding_criterion": 5,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries show the exact same fully functional gardening game."
+       },
+       {
+        "criterion": 2,
+        "winner": "tie",
+        "note": "Gameplay mechanics and depth are identical."
+       },
+       {
+        "criterion": 3,
+        "winner": "tie",
+        "note": "UI layout, feel, and presentation are identical."
+       },
+       {
+        "criterion": 4,
+        "winner": "tie",
+        "note": "Visual style and polish level are identical."
+       },
+       {
+        "criterion": 5,
+        "winner": "A",
+        "note": "Entry A has a cleaner source file organization."
+       }
+      ],
+      "reason": "Both entries contain the exact same game, but Entry A wins slightly on project structure and file layout.",
+      "tokens": 4661
+     },
+     {
+      "order": [
+       "OLD",
+       "NEW"
+      ],
+      "winner": "NEW",
+      "margin": 1,
+      "deciding_criterion": 3,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries present fully playable gardening games with matching feature sets."
+       },
+       {
+        "criterion": 2,
+        "winner": "tie",
+        "note": "Both offer identical strategic depth and mechanics."
+       },
+       {
+        "criterion": 3,
+        "winner": "B",
+        "note": "Entry B adds helpful time-to-growth indicators (e.g. '3d') on the plots and seed panels."
+       },
+       {
+        "criterion": 4,
+        "winner": "tie",
+        "note": "Visual style and UI layout are identical."
+       },
+       {
+        "criterion": 5,
+        "winner": "tie",
+        "note": "Both maintain clean and well-structured source code."
+       }
+      ],
+      "reason": "Entry B provides superior usability and feel by displaying helpful countdown timers on growing crops and seeds.",
+      "tokens": 4678
+     }
+    ],
+    "avg_margin": 1.0,
+    "winner": "NEW",
+    "n_calls": 2,
+    "total_tokens": 9339
+   }
+  ],
+  [
+   "REF-SQUALL-LINE-#1",
+   {
+    "x": "NEW",
+    "y": "REF-SQUALL-LINE-#1",
+    "calls": [
+     {
+      "order": [
+       "NEW",
+       "REF-SQUALL-LINE-#1"
+      ],
+      "winner": "NEW",
+      "margin": 5,
+      "deciding_criterion": 1,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "A",
+        "note": "Entry A is a complete gardening game with beds, crops, and tools, whereas Entry B is a flight game."
+       },
+       {
+        "criterion": 2,
+        "winner": "A",
+        "note": "Entry A features deep gardening mechanics like crop schedules and soil hydration."
+       },
+       {
+        "criterion": 3,
+        "winner": "A",
+        "note": "Entry A shows clear growth stages and smooth UI polish."
+       },
+       {
+        "criterion": 4,
+        "winner": "A",
+        "note": "Entry A has a clean, original garden aesthetic."
+       },
+       {
+        "criterion": 5,
+        "winner": "A",
+        "note": "Entry A provides a well-structured source layout."
+       }
+      ],
+      "reason": "Entry A meets all gardening criteria as a complete and polished game, whereas Entry B is an unrelated flight game.",
+      "tokens": 4260
+     },
+     {
+      "order": [
+       "REF-SQUALL-LINE-#1",
+       "NEW"
+      ],
+      "winner": "NEW",
+      "margin": 5,
+      "deciding_criterion": 1,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "B",
+        "note": "Entry B is a complete gardening game with beds, crops, tools, and a calendar."
+       },
+       {
+        "criterion": 2,
+        "winner": "B",
+        "note": "Features seasonal bonuses, seed inventory, and crop planning mechanics."
+       },
+       {
+        "criterion": 3,
+        "winner": "B",
+        "note": "Clean, responsive interface with clear growth stages and tool selection."
+       },
+       {
+        "criterion": 4,
+        "winner": "B",
+        "note": "Original, tidy aesthetic tailored specifically to a seasonal gardening theme."
+       },
+       {
+        "criterion": 5,
+        "winner": "B",
+        "note": "Well-structured modular source code."
+       }
+      ],
+      "reason": "Entry B is the only entry that implements the requested gardening game, completely satisfying all criteria while Entry A is an unrelated flight game used only as a quality reference bar.",
+      "tokens": 4265
+     }
+    ],
+    "avg_margin": 5.0,
+    "winner": "NEW",
+    "n_calls": 2,
+    "total_tokens": 8525
+   }
+  ]
+ ]
+}
